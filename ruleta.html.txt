@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ruleta Casino</title>
+<style>
+    body {
+        text-align: center;
+        background: #0b3d0b;
+        color: white;
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        margin-top: 20px;
+        border-radius: 50%;
+        background: white;
+    }
+
+    button {
+        margin-top: 20px;
+        padding: 10px 20px;
+        font-size: 18px;
+        cursor: pointer;
+        background: gold;
+        border: none;
+        border-radius: 5px;
+    }
+
+    #resultado {
+        margin-top: 20px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎰 Ruleta Casino</h1>
+
+<canvas id="ruleta" width="400" height="400"></canvas>
+<br>
+<button onclick="girar()">Girar</button>
+
+<div id="resultado"></div>
+
+<script>
+const canvas = document.getElementById("ruleta");
+const ctx = canvas.getContext("2d");
+
+const numeros = [
+0,32,15,19,4,21,2,25,17,34,6,
+27,13,36,11,30,8,23,10,5,24,
+16,33,1,20,14,31,9,22,18,29,
+7,28,12,35,3,26
+];
+
+const colores = numeros.map(n => {
+    if (n === 0) return "green";
+    return [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n) ? "red" : "black";
+});
+
+let anguloActual = 0;
+
+function dibujarRuleta() {
+    const radio = canvas.width / 2;
+    const angulo = (2 * Math.PI) / numeros.length;
+
+    numeros.forEach((num, i) => {
+        ctx.beginPath();
+        ctx.moveTo(radio, radio);
+        ctx.arc(radio, radio, radio, angulo * i, angulo * (i + 1));
+        ctx.fillStyle = colores[i];
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(radio, radio);
+        ctx.rotate(angulo * i + angulo / 2);
+        ctx.fillStyle = "white";
+        ctx.fillText(num, radio - 30, 5);
+        ctx.restore();
+    });
+}
+
+function girar() {
+    const vueltas = Math.floor(Math.random() * 5) + 5;
+    const ganador = Math.floor(Math.random() * numeros.length);
+    const angulo = (2 * Math.PI) / numeros.length;
+    const destino = (vueltas * 2 * Math.PI) + (ganador * angulo);
+
+    let inicio = null;
+    function animacion(timestamp) {
+        if (!inicio) inicio = timestamp;
+        let progreso = timestamp - inicio;
+        let duracion = 4000;
+        let porcentaje = progreso / duracion;
+
+        if (porcentaje < 1) {
+            anguloActual = destino * porcentaje;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(200, 200);
+            ctx.rotate(anguloActual);
+            ctx.translate(-200, -200);
+            dibujarRuleta();
+            ctx.restore();
+            requestAnimationFrame(animacion);
+        } else {
+            document.getElementById("resultado").innerText = "Ganó: " + numeros[ganador];
+        }
+    }
+    requestAnimationFrame(animacion);
+}
+
+dibujarRuleta();
+</script>
+
+</body>
+</html>
